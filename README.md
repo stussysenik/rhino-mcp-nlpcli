@@ -1,177 +1,72 @@
-# xmcp Application
+# Rhino MCP: Industrial Design NLP CLI
 
-This project was created with [create-xmcp-app](https://github.com/basementstudio/xmcp).
+An industrial design concept building and Rhino 3D modeling assistance tool powered by the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/).
+
+## Overview
+
+This project provides a specialized CLI and MCP server to help industrial designers ideate, structure concepts, and plan their 3D modeling workflow in Rhino. It bridges the gap between high-level design thinking and technical execution.
+
+## Features
+
+### 🛠 Tools
+
+-   **`generate_design_concept`**: Input a brief or keywords to receive structured design concepts, including materiality and form language.
+-   **`suggest_rhino_modeling_strategy`**: Get tailored advice on how to model specific geometries in Rhino 3D (SubD, NURBS, Grasshopper).
+
+### 📝 Prompts
+
+-   **`industrial-design-ideation`**: A guided workflow to define target users, core functions, and aesthetic directions for new product concepts.
+
+### 📚 Resources
+
+-   **`industrial-design-principles`**: A curated list of foundational design principles (e.g., Dieter Rams' 10 Principles) for reference during the ideation process.
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+-   [Node.js](https://nodejs.org/) (v18 or higher)
+-   [npm](https://www.npmjs.com/)
+
+### Installation
+
+```bash
+git clone <repository-url>
+cd rhino-mcp-nlpcli
+npm install
+```
+
+### Development
+
+Start the development server with hot-reloading:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-This will start the MCP server with the selected transport method.
+### Building
 
-## Project Structure
-
-This project uses the structured approach where tools, prompts, and resources are automatically discovered from their respective directories:
-
-- `src/tools` - Tool definitions
-- `src/prompts` - Prompt templates
-- `src/resources` - Resource handlers
-
-### Tools
-
-Each tool is defined in its own file with the following structure:
-
-```typescript
-import { z } from "zod";
-import { type InferSchema, type ToolMetadata } from "xmcp";
-
-export const schema = {
-  name: z.string().describe("The name of the user to greet"),
-};
-
-export const metadata: ToolMetadata = {
-  name: "greet",
-  description: "Greet the user",
-  annotations: {
-    title: "Greet the user",
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-  },
-};
-
-export default function greet({ name }: InferSchema<typeof schema>) {
-  return `Hello, ${name}!`;
-}
-```
-
-### Prompts
-
-Prompts are template definitions for AI interactions:
-
-```typescript
-import { z } from "zod";
-import { type InferSchema, type PromptMetadata } from "xmcp";
-
-export const schema = {
-  code: z.string().describe("The code to review"),
-};
-
-export const metadata: PromptMetadata = {
-  name: "review-code",
-  title: "Review Code",
-  description: "Review code for best practices and potential issues",
-  role: "user",
-};
-
-export default function reviewCode({ code }: InferSchema<typeof schema>) {
-  return `Please review this code: ${code}`;
-}
-```
-
-### Resources
-
-Resources provide data or content with URI-based access:
-
-```typescript
-import { z } from "zod";
-import { type ResourceMetadata, type InferSchema } from "xmcp";
-
-export const schema = {
-  userId: z.string().describe("The ID of the user"),
-};
-
-export const metadata: ResourceMetadata = {
-  name: "user-profile",
-  title: "User Profile",
-  description: "User profile information",
-};
-
-export default function handler({ userId }: InferSchema<typeof schema>) {
-  return `Profile data for user ${userId}`;
-}
-```
-
-## Adding New Components
-
-### Adding New Tools
-
-To add a new tool:
-
-1. Create a new `.ts` file in the `src/tools` directory
-2. Export a `schema` object defining the tool parameters using Zod
-3. Export a `metadata` object with tool information
-4. Export a default function that implements the tool logic
-
-### Adding New Prompts
-
-To add a new prompt:
-
-1. Create a new `.ts` file in the `src/prompts` directory
-2. Export a `schema` object defining the prompt parameters using Zod
-3. Export a `metadata` object with prompt information and role
-4. Export a default function that returns the prompt text
-
-### Adding New Resources
-
-To add a new resource:
-
-1. Create a new `.ts` file in the `src/resources` directory
-2. Use folder structure to define the URI (e.g., `(users)/[userId]/profile.ts` → `users://{userId}/profile`)
-3. Export a `schema` object for dynamic parameters (optional for static resources)
-4. Export a `metadata` object with resource information
-5. Export a default function that returns the resource content
-
-## Building for Production
-
-To build your project for production:
+Build the project for production:
 
 ```bash
 npm run build
-# or
-yarn build
-# or
-pnpm build
 ```
 
-This will compile your TypeScript code and output it to the `dist` directory.
+## MCP Configuration
 
-## Running the Server
+To use this with an MCP client (like Claude Desktop or Gemini), add the following to your configuration:
 
-You can run the server for the transport built with:
-
-- HTTP: `node dist/http.js`
-- STDIO: `node dist/stdio.js`
-
-Given the selected transport method, you will have a custom start script added to the `package.json` file.
-
-For HTTP:
-
-```bash
-npm run start-http
-# or
-yarn start-http
-# or
-pnpm start-http
+```json
+{
+  "mcpServers": {
+    "rhino-mcp": {
+      "command": "npx",
+      "args": ["-y", "@xmcp/cli", "run", "path/to/rhino-mcp-nlpcli/dist/index.js"]
+    }
+  }
+}
 ```
 
-For STDIO:
+## License
 
-```bash
-npm run start-stdio
-# or
-yarn start-stdio
-# or
-pnpm start-stdio
-```
-
-## Learn More
-
-- [xmcp Documentation](https://xmcp.dev/docs)
+MIT
